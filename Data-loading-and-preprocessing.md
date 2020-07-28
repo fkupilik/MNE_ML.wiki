@@ -16,3 +16,4 @@ for folder_name in dirs:
         raw = raw.drop_channels(['EOG'])
 ```
 
+The thought number of the subject is also stored in the _Data_ folder, specifically in a metadata text file. The thought number must be found due to the extraction of the target epochs. This number is always located on the third line of the metadata text file and its finding is shown in the following code sample.
