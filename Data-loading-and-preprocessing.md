@@ -31,11 +31,23 @@ The name of the metadata text file is found in a similar way as the finding the 
 
 Then, events (stimuli) are obtained from the raw signal and the target epochs are extracted, i.e. those around the stimulus with the subject's thought number, which is shown in the following code sample.
 
-The variable _events_loaded_ contains all stimuli and times of their occurrence in the signal, as well as their text description.  The time interval around the stimulus in which the epochs are extracted and the interval used for baseline correction are defined in the _Param_ configuration class. The extraction of target epochs is in `MNE` done by the initialization of the _mne.Epochs_ class with the given parameters and with _event_id=event_id_target_, which ensures that only the target epochs are extracted. These epochs are now marked with the number of the stimulus around which they were extracted, but for classification purposes we need to mark them as target, ie as belonging to class 0, which is provided by the last line of the following code sample.
+The variable _events_loaded_ contains all stimuli and times of their occurrence in the signal, as well as their text description.  The time interval around the stimulus in which the epochs are extracted and the interval used for baseline correction are defined in the _Param_ configuration class. The extraction of target epochs is in `MNE` done by the initialization of the _mne.Epochs_ class with the given parameters and with _event_id=event_id_target_, which ensures that only the target epochs are extracted. These epochs are now labeled with the number of the stimulus around which they were extracted, but for classification purposes we need to mark them as target, ie as belonging to class 0, which is provided by the last line of the following code sample.
 
 ```python
     events_loaded = mne.events_from_annotations(raw)
     epochs_t_subject = mne.Epochs(raw, events=eventsLoaded[0], event_id=event_id_target, tmin=param.t_min, tmax=param.t_max, baseline=param.baseline)
-    epochs_t_subject = mne.epochs.combine_event_ids(epochs_t_subject, [str(event_id_target)], {'target': 0})
+    epochs_t_subject = mne.Epochs.combine_event_ids(epochs_t_subject, [str(event_id_target)], {'target': 0})
 ```
 
+After the extraction of the target epochs, non-target epochs around a randomly selected stimulus that represents a not thought number of the given subject are extracted. This part is shown in the following code sample. A random number, which must be different from the thought number of the subject, is generated. Non-target epochs with the same parameters as the target epochs are then extracted around this stimulus. The epochs are then labeled as non-target, thus belonging to class 1, and since the stimulus numbers range from 1 to 9, these epochs will be labeled as 11 for later purposes. The extracted target and non-target epochs are then appended to global variables gathering epochs of all subjects. The open metadata text file is closed.
+
+```python
+    non_target_random = random.randint(1, 9)
+    while event_id_target == non_target_random:
+        non_target_random = random.randint(1, 9)
+    epochs_n_subject = mne.Epochs(raw, events=events_loaded[0], event_id=non_target_random, tmin=param.t_min, tmax=param.t_max, baseline=param.baseline)
+    epochs_n_subject = mne.Epochs.combine_event_ids(epochs_n_subject, [str(non_target_random)], {'nonTarget': 11})
+    epochs_target.append(epochs_t_subject)
+    epochs_non_target.append(epochs_n_subject)
+    loaded_txt.close()
+```
