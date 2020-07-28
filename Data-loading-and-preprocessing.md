@@ -17,3 +17,25 @@ for folder_name in dirs:
 ```
 
 The thought number of the subject is also stored in the _Data_ folder, specifically in a metadata text file. The thought number must be found due to the extraction of the target epochs. This number is always located on the third line of the metadata text file and its finding is shown in the following code sample.
+
+```python
+    path_file_txt = param.path + folder_name + '/Data/*.txt'
+    file_name_txt = glob(path_file_txt)
+    loaded_txt = open(file_name_txt[0], "r")
+    text = loaded_txt.readlines()
+    line = text[2]
+    event_id_target = int(line.split(": ")[1])
+```
+
+The name of the metadata text file is found in a similar way as the finding the name of the _.vhdr_ file.
+
+Then, events (stimuli) are obtained from the raw signal and the target epochs are extracted, i.e. those around the stimulus with the subject's thought number, which is shown in the following code sample.
+
+The variable _events_loaded_ contains all stimuli and times of their occurrence in the signal, as well as their text description.  The time interval around the stimulus in which the epochs are extracted and the interval used for baseline correction are defined in the _Param_ configuration class. The extraction of target epochs is in `MNE` done by the initialization of the _mne.Epochs_ class with the given parameters and with _event_id=event_id_target_, which ensures that only the target epochs are extracted. These epochs are now marked with the number of the stimulus around which they were extracted, but for classification purposes we need to mark them as target, ie as belonging to class 0, which is provided by the last line of the following code sample.
+
+```python
+    events_loaded = mne.events_from_annotations(raw)
+    epochs_t_subject = mne.Epochs(raw, events=eventsLoaded[0], event_id=event_id_target, tmin=param.t_min, tmax=param.t_max, baseline=param.baseline)
+    epochs_t_subject = mne.epochs.combine_event_ids(epochs_t_subject, [str(event_id_target)], {'target': 0})
+```
+
