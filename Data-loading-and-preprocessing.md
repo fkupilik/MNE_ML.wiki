@@ -1,4 +1,4 @@
-The analyzed dataset contains data from 249 subjects. Each subject has its own directory, which contains the _Scenario_ folder with the experiment log and the _Data_ folder with BrainVision files.
+The analyzed dataset contains data from 249 subjects. Each subject has its own directory, which contains the _Scenario_ folder with the experiment log and the _Data_ folder with `BrainVision` files.
 
 ```python
 root, dirs, files = next(os.walk(param.path))
