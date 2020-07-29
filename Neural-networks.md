@@ -1,0 +1,3 @@
+For the implementation of convolutional and recurrent neural networks, the parent class called _NN_ was created. It contains methods that are the same for both types of networks, namely the method for building, training and testing the network.
+
+The following code sample shows a method for building a neural network model that consists of calling the _compile()_ method over an instance of the _Sequential_ class from the _Keras_ library.
