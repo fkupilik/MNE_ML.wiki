@@ -52,4 +52,28 @@ After the extraction of the target epochs, non-target epochs around a randomly s
     loaded_txt.close()
 ```
 
-In this moment, both target and non-target epochs are in the list of instances of the _mne.Epochs_ class. The _mne.concatenate_epochs()_ method concatenates this list into a single instance. Epochs that have a peak-to-peak amplitude greater than 150 μV (defined in the _Param_ class) can now be removed from sets using the _drop_bad()_ method with a given threshold.
+In this moment, both target and non-target epochs are in the list of instances of the _mne.Epochs_ class. The _mne.concatenate_epochs()_ method concatenates this list into a single instance. Epochs that have a peak-to-peak amplitude greater than 150 _μV_ (defined in the _Param_ class) can now be removed from sets using the _drop_bad()_ method with a given threshold. Both target and non-target epochs are then combined into a single variable called _epochs_all_. This process is found in the following code sample.
+
+```python
+epochs_target = mne.concatenate_epochs(epochs_target)
+reject = dict(eeg=param.amplitude)
+epochs_target.drop_bad(reject=reject)
+epochs_non_target = mne.concatenate_epochs(epochs_non_target)
+epochs_non_target.drop_bad(reject=reject)
+epochs_all = mne.concatenate_epochs([epochs_target, epochs_non_target])
+```
+
+The first part of the following code sample demonstrates the conversion of signal units from _V_ to _μV_ using the class _mne.decoding.Scaler_. In the initialization of this class, we can specify, which channel will be scaled and with what constant will be scaled. So in our case it is an EEG channel and for conversion to _μV_ is scaled by 1e6. Then all epochs are stored in the variable _X_, but already in the format of the 3D tensor of the library `NumPy` in the form (epochs_count x channels_count x values_count). The _fit_transform()_ method of the _Scaler_ class can be used for data in this form, for data conversion to _μV_.
+
+In the second part of the following code sample, the corresponding assignments in the form [1, 0] for the target epoch expressing belonging to the zero class, and in the form [0, 1] for the non-target epoch are created using the method from the Keras library. The sets of these labels are then combined into one field.
+
+```python
+scalings = dict(eeg=1e6)
+scaler = mne.decoding.Scaler(epochs_all.info, scalings=param.scaling)
+X = epochs_all.get_data()
+X = scaler.fit_transform(X)
+
+out_t_labels = keras.utils.to_categorical(epochs_target.events[:, 2], 2)
+out_n_labels = keras.utils.to_categorical(epochs_non_target.events[:, 2] - 10, 2)
+out_labels = np.vstack((out_t_labels, out_n_labels))
+```
