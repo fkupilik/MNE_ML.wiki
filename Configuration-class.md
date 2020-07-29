@@ -10,7 +10,7 @@ The class is demonstrated in the following sample.
 class Param:
     def __init__(self):
         #preprocessing
-        self.path = '/home/filip/Dokumenty/FAV/DIP/PROJECT_DAYS_P3_NUMBERS_ROZBALENA/'
+        self.path = '/home/filip/Dokumenty/FAV/DIP/PROJECT_DAYS_P3_NUMBERS/'
         self.l_freq = 0.1
         self.h_freq = 30
         self.t_min = -0.2
