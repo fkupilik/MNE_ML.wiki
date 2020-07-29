@@ -37,7 +37,7 @@ def evaluate(self, x_test, y_test):
 
 For the initialization of the recurrent and convolutional neural network, separate classes are created. Both of them inherit the _NN_ class and contain only the initialization method.
 
-In the following code sample is shown the initialization of the convolutional neural network.
+In the following code sample is shown the initialization of the LSTM neural network.
 
 ```python
 def __init__(self, channels, time_samples, param):
@@ -50,6 +50,23 @@ def __init__(self, channels, time_samples, param):
     self.model.add(BatchNormalization())
     self.model.add(Dropout(dropout))
     self.model.add(Dense(units=2, activation='softmax'))
+    self.param = param
+    self.compile()
+```
+
+And in the last code sample is shown the initialization of the convolutional neural network.
+```python
+def __init__(self, channels, time_samples, param):
+    self.model = Sequential()
+    self.model.add(Conv2D(6, (3, 3), activation='elu', input_shape=(channels, time_samples, 1)))        
+    self.model.add(BatchNormalization())
+    self.model.add(Dropout(0.5))
+    self.model.add(AveragePooling2D(pool_size=(1, 8)))
+    self.model.add(Flatten())
+    self.model.add(Dense(100, activation='elu'))
+    self.model.add(BatchNormalization())
+    self.model.add(Dropout(0.5))
+    self.model.add(Dense(2, activation='softmax'))
     self.param = param
     self.compile()
 ```
