@@ -51,3 +51,5 @@ After the extraction of the target epochs, non-target epochs around a randomly s
     epochs_non_target.append(epochs_n_subject)
     loaded_txt.close()
 ```
+
+In this moment, both target and non-target epochs are in the list of instances of the _mne.Epochs_ class. The _mne.concatenate_epochs()_ method concatenates this list into a single instance. Epochs that have a peak-to-peak amplitude greater than 150 μV (defined in the _Param_ class) can now be removed from sets using the _drop_bad()_ method with a given threshold.
